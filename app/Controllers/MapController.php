@@ -5,7 +5,9 @@ namespace App\Controllers;
 use App\Controllers\BaseController;
 use App\Models\DataRuasModel;
 use App\Models\KontrakModel;
+use App\Models\MarkerModel;
 use App\Models\NamaRuasModel;
+use App\Models\PolylinesModel;
 use App\Models\SeksiModel;
 
 class MapController extends BaseController
@@ -14,6 +16,8 @@ class MapController extends BaseController
     protected $dataRuasModel;
     protected $kontrakModel;
     protected $seksiModel;
+    protected $markerModel;
+    protected $polylineModel;
 
     public function __construct()
     {
@@ -21,6 +25,8 @@ class MapController extends BaseController
         $this->dataRuasModel = new DataRuasModel();
         $this->seksiModel = new SeksiModel();
         $this->kontrakModel = new KontrakModel();
+        $this->markerModel = new MarkerModel();
+        $this->polylineModel = new PolylinesModel();
     }
 
     public function index()
@@ -94,6 +100,17 @@ class MapController extends BaseController
         return $this->response->setJSON([
             'ruas' => $dataRuasPopUp,
             'seksi' => $dataSeksiPopUp
+        ]);
+    }
+
+    public function data()
+    {
+        $markers = $this->markerModel->findAll();
+        $polylines = $this->polylineModel->findAll();
+
+        return $this->response->setJSON([
+            'markers' => $markers,
+            'polylines' => $polylines
         ]);
     }
 }

@@ -25,6 +25,11 @@
         border: none !important;
         padding: 0;
     }
+
+    #table-operasi td,
+    #table-operasi th {
+        padding: 0;
+    }
 </style>
 
 </style>
@@ -350,7 +355,7 @@
 <script>
     let dataFilter = document.getElementById('datePicker');
 
-    function reverseDate(params){
+    function reverseDate(params) {
         return params.split('-').reverse().join('-')
     }
 
@@ -360,12 +365,13 @@
             const data = await response.json()
             const tablePPJT = document.getElementById('table-ppjt');
             const tableTeknis = document.getElementById('table-teknis')
+            const tableOperasi = document.getElementById('table-operasi');
 
             const ekuitas = data.ruas.ekuitas
             const nilaiInvestasi = data.ruas.nilai_investasi
             const pinjaman = data.ruas.pinjaman
-            let equity = Math.round((ekuitas/nilaiInvestasi)*100)
-            let debt = Math.round((pinjaman/nilaiInvestasi)*100)
+            let equity = Math.round((ekuitas / nilaiInvestasi) * 100)
+            let debt = Math.round((pinjaman / nilaiInvestasi) * 100)
 
             let tanggalPPJT = reverseDate(data.ruas.tanggal_ppjt)
             let tanggalAmandemen = reverseDate(data.ruas.tanggal_amandemen)
@@ -375,7 +381,7 @@
 
             // table ppjt
             // reset isi tabel
-            tablePPJT.innerHTML = '<tbody></tbody>'; 
+            tablePPJT.innerHTML = '<tbody></tbody>';
             const tbodyPPJT = tablePPJT.querySelector('tbody')
 
             // BARIS PANJANG RUAS
@@ -524,12 +530,26 @@
                         <td class="pl-1">${data.ruas.csp} UNIT</td>
                     </tr>
             `;
-            } catch (error) {
-                console.error('Error fetching Pop Up:', error);
-            }
+
+            // table operasi
+            const tbodyOperasi = tableOperasi.querySelector('tbody')
+            let ind = 0;
+            data.seksi.forEach(seksi => {
+                const data = String.fromCharCode(97 + ind)
+                tbodyOperasi.innerHTML += `
+                    <tr>
+                        <td class="pl-3">${data}. ${seksi.seksi}</td>
+                        <td class="text-center">${seksi.slfo}</td>
+                        <td class="text-center">${seksi.kepmen_operasi}</td>
+                    </tr>
+                `;
+                ind++;
+            });
+        } catch (error) {
+            console.error('Error fetching Pop Up:', error);
+        }
     }
 
-    test('3');
-   
+    test('11a');
 </script>
 <?= $this->endSection() ?>

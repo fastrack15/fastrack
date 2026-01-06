@@ -32,7 +32,7 @@ $routes->group('beranda', function ($routes) {
     $routes->get('loadAccordion', 'Home::loadAccordion');
     $routes->get('loadTopProjects', 'Home::loadTopProjects');
     $routes->get('restore', 'Home::restore');
-    $routes->post('restore-data/(:any)', 'Home::restoreDocument/$1');
+    $routes->post('restore-data/(:alphanum)', 'Home::restoreDocument/$1');
     $routes->group('user', function ($routes) {
         $routes->get('/', 'UserController::index');
         $routes->post('store', 'UserController::store');
@@ -65,19 +65,20 @@ $routes->group('beranda', function ($routes) {
     $routes->group('document', function ($routes) {
         $routes->get('/', 'DocumentController::index');
         $routes->post('store', 'DocumentController::store');
-        $routes->post('update/(:alfanum)', 'DocumentController::update/$1');
-        $routes->post('delete/(:alfanum)', 'DocumentController::delete/$1');
-        $routes->post('delete-permanently/(:alfanum)', 'DocumentController::deletePermanently/$1');
+        $routes->post('update/(:alphanum)', 'DocumentController::update/$1');
+        $routes->post('delete/(:alphanum)', 'DocumentController::delete/$1');
+        $routes->post('delete-permanently/(:alphanum)', 'DocumentController::deletePermanently/$1');
         $routes->post('batchDownload', 'DocumentController::batchDownload');
         $routes->post('exportExcel', 'DocumentController::exportExcel');
         $routes->post('getData', 'DocumentController::getData');
-        $routes->get('preview/(:alfanum)', 'DocumentController::previewPane/$1');
-        $routes->get('detail/(:alfanum)', 'DocumentController::detail/$1');
-        $routes->get('edit/(:alfanum)', 'DocumentController::edit/$1');
+        $routes->get('preview/(:alphanum)', 'DocumentController::previewPane/$1');
+        $routes->get('detail/(:alphanum)', 'DocumentController::detail/$1');
+        $routes->get('edit/(:alphanum)', 'DocumentController::edit/$1');
         $routes->post('delete-all', 'DocumentController::deleteAll');
     });
     $routes->group('map', function ($routes) {
         $routes->get('/', 'MapController::index');
-        $routes->get('detail/(:num)', 'MapController::detail/$1');
+        $routes->get('detail/(:alphanum)', 'MapController::detail/$1');
+        $routes->get('data', 'MapController::data');
     });
 });
