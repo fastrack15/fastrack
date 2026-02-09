@@ -113,4 +113,26 @@ class MapController extends BaseController
             'polylines' => $polylines
         ]);
     }
+
+    public function admin()
+    {
+        $polylines = $this->polylineModel->findAll();
+        $markers = $this->markerModel->findAll();
+        $ruas = $this->namaRuasModel->findAll();
+
+        $data = [
+            'polylines' => $polylines,
+            'markers' => $markers,
+            'ruas' => $ruas
+        ];
+
+        return view('admin-map/index', $data);
+    }
+
+    public function addPolyline() {
+        $getData = $this->request->getPost();
+        $file = $this->request->getFile('file');
+
+        dd([$getData, $file]);
+    }
 }

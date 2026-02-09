@@ -33,6 +33,7 @@ $routes->group('beranda', function ($routes) {
     $routes->get('loadTopProjects', 'Home::loadTopProjects');
     $routes->get('restore', 'Home::restore');
     $routes->post('restore-data/(:alphanum)', 'Home::restoreDocument/$1');
+    $routes->get('summary-data', 'Home::summaryData');
     $routes->group('user', function ($routes) {
         $routes->get('/', 'UserController::index');
         $routes->post('store', 'UserController::store');
@@ -80,5 +81,13 @@ $routes->group('beranda', function ($routes) {
         $routes->get('/', 'MapController::index');
         $routes->get('detail/(:alphanum)', 'MapController::detail/$1');
         $routes->get('data', 'MapController::data');
+        $routes->get('admin', 'MapController::admin');
+        $routes->post('polyline', 'MapController::addPolyline');
+    });
+    $routes->group('kepatuhan', function ($routes) {
+        $routes->get('/', 'KepatuhanController::index');
+        $routes->post('store', 'KepatuhanController::store');
+        $routes->post('update/(:alphanum)', 'KepatuhanController::update/$1');
+        $routes->post('delete/(:alphanum)', 'KepatuhanController::delete/$1');
     });
 });

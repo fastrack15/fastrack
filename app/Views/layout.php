@@ -43,10 +43,7 @@ License: You must have a valid license purchased only from templatemonster to le
 			</a>
 			<div class="collapse navbar-collapse" id="navbarCollapseAlt">
 				<ul class="navbar-nav">
-					<!-- <li class="nav-item">
-						<a class="nav-link font-weight-bold <?= (uri_string() === 'beranda') ? 'active' : ''; ?>" href="<?= base_url('beranda') ?>">Dashboard</a>
-					</li> -->
-					<li class="nav-item dropdown show-on-hover">
+					<li class=" dropdown show-on-hover">
 						<a class="nav-link dropdown-toggle font-weight-bold" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
 							Document Management
 						</a>
@@ -56,17 +53,17 @@ License: You must have a valid license purchased only from templatemonster to le
 							<a class="dropdown-item" href="<?= base_url('beranda/terms') ?>">Terms</a>
 						</div>
 					</li>
-					<li class="nav-item dropdown show-on-hover">
+					<li class=" dropdown show-on-hover">
 						<a class="nav-link dropdown-toggle font-weight-bold" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
 							Project Monitoring
 						</a>
 						<div class="dropdown-menu" data-dropdown-in="fadeIn" data-dropdown-out="fadeOut">
 							<a class="dropdown-item" href="<?= base_url('beranda/map') ?>">Progress</a>
-							<a class="dropdown-item" href="<?= base_url('beranda/document') ?>">Performa</a>
+							<a class="dropdown-item" href="#">Performa</a>
 						</div>
 					</li>
 					<?php if ($currentUser['role'] === 'admin'): ?>
-						<li class="nav-item dropdown show-on-hover">
+						<li class=" dropdown show-on-hover">
 							<a class="nav-link dropdown-toggle font-weight-bold" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
 								Admin
 							</a>
@@ -76,19 +73,17 @@ License: You must have a valid license purchased only from templatemonster to le
 								<a class="dropdown-item" href="<?= base_url('beranda/category') ?>">Category</a>
 								<a class="dropdown-item" href="<?= base_url('beranda/criteria') ?>">Criteria</a>
 								<a class="dropdown-item" href="<?= base_url('beranda/restore') ?>">Restore</a>
+								<a class="dropdown-item" href="<?= base_url('beranda/map/admin') ?>">Map</a>
 								<a class="dropdown-item" id="btnGenerate" style="cursor: pointer;">Generate Links</a>
+								<a class="dropdown-item" href="<?= base_url('beranda/summary-data') ?>">Summary Data</a>
 							</div>
 						</li>
 					<?php endif; ?>
-					<!-- <li class="nav-item">
-						<a class="nav-link font-weight-bold <?= (uri_string() === 'beranda/document') ? 'active' : ''; ?>" href="<?= base_url('beranda/document') ?>">Document</a>
+					<li>
+						<a class="nav-link font-weight-bold" href="<?= base_url('beranda/kepatuhan') ?>">
+							Cheklis Rutin
+						</a>
 					</li>
-					<li class="nav-item">
-						<a class="nav-link font-weight-bold <?= (uri_string() === 'beranda/terms') ? 'active' : ''; ?>" href="<?= base_url('beranda/terms') ?>">Terms</a>
-					</li>
-					<li class="nav-item">
-						<a class="nav-link font-weight-bold <?= (uri_string() === 'beranda/map') ? 'active' : ''; ?>" href="<?= base_url('beranda/map') ?>">CCTV</a>
-					</li> -->
 				</ul>
 			</div>
 			<ul class="navbar-nav hk-navbar-content">
@@ -133,6 +128,9 @@ License: You must have a valid license purchased only from templatemonster to le
 
 	<!-- jQuery -->
 	<script src="<?= base_url() ?>vendors/jquery/dist/jquery.min.js"></script>
+
+	<!-- Jasny-bootstrap  JavaScript -->
+	<script src="<?= base_url() ?>vendors/jasny-bootstrap/dist/js/jasny-bootstrap.min.js"></script>
 
 	<!-- Bootstrap Core JavaScript -->
 	<script src="<?= base_url() ?>vendors/popper.js/dist/umd/popper.min.js"></script>

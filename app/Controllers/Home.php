@@ -6,6 +6,8 @@ use App\Models\CategoryModel;
 use App\Models\CriteriaModel;
 use App\Models\DocumentModel;
 use App\Models\RuasModel;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class Home extends BaseController
 {
@@ -453,4 +455,239 @@ class Home extends BaseController
             'message' => 'Berhasil regenerate semua link eksternal!'
         ]);
     }
+
+    public function summaryData()
+    {
+        $ruasModel     = $this->ruasModel;
+        $categoryModel = $this->categoryModel;
+        $criteriaModel = $this->criteriaModel;
+        $documentModel = $this->documentModel;
+
+        // 1. Tarik semua data master di awal (Eager Loading)
+        $ruasList = $ruasModel
+            ->where('initial !=', 'ALL')
+            ->orderBy('name', 'ASC')
+            ->findAll();
+
+        // Ambil semua kategori & subkategori sekaligus
+        $allCategories = $categoryModel->findAll();
+
+        // Kelompokkan kategori: Utama (ruas_id 0 & is_divisi 0) dan Subkategori (parent != 0)
+        $mainCategories = array_filter($allCategories, fn($c) => $c['is_divisi'] == 0 && $c['ruas_id'] == 0 && $c['parent'] == 0);
+
+        $subCategories  = [];
+        foreach ($allCategories as $c) {
+            if ($c['parent'] != 0 && $c['is_parent'] == 0) {
+                $subCategories[$c['parent']][] = $c;
+            }
+        }
+
+        // Ambil semua kriteria dan kelompokkan berdasarkan category_id
+        $allCriterias = $criteriaModel->findAll();
+        $criteriaMap = [];
+        foreach ($allCriterias as $cri) {
+            $criteriaMap[$cri['category_id']][] = $cri;
+        }
+
+        // 2. OPTIMASI UTAMA: Ambil semua hitungan dokumen dalam SATU QUERY
+        $documentCounts = $documentModel
+            ->select('ruas_id, category_id, criteria_id, COUNT(*) as total')
+            ->where('is_deleted !=', 1)
+            ->groupBy('ruas_id, category_id, criteria_id')
+            ->findAll();
+
+        // Mapping hasil count ke array agar akses cepat: [ruas_id][category_id][criteria_id]
+        $countMap = [];
+        foreach ($documentCounts as $doc) {
+            $countMap[$doc['ruas_id']][$doc['category_id']][$doc['criteria_id']] = (int)$doc['total'];
+        }
+
+        // 3. Setup Spreadsheet
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->fromArray([['Ruas', 'Category', 'Subcategory', 'Criteria', 'Total Files']], null, 'A1');
+
+        $row = 2;
+        $dataToExport = []; // Menampung semua baris untuk sekali insert (lebih cepat)
+
+        // 4. Proses data di memori (Tanpa query database lagi)
+        foreach ($ruasList as $ruas) {
+            $ruasId   = (int)$ruas['id'];
+            $ruasName = $ruas['name'];
+
+            foreach ($mainCategories as $cat) {
+                $catId = (int)$cat['id'];
+                $subs  = $subCategories[$catId] ?? [];
+
+                if (empty($subs)) {
+                    // Skenario: Kategori Tanpa Subkategori
+                    $criterias = $criteriaMap[$catId] ?? [];
+                    foreach ($criterias as $cri) {
+                        $criId = (int)$cri['id'];
+                        $total = $countMap[$ruasId][$catId][$criId] ?? 0;
+
+                        $dataToExport[] = [
+                            $ruasName,
+                            $cat['category_code'] . ' - ' . $cat['name'],
+                            '',
+                            $cri['criteria_code'] . ' - ' . $cri['name'],
+                            $total
+                        ];
+                    }
+                } else {
+                    // Skenario: Kategori Dengan Subkategori
+                    foreach ($subs as $sub) {
+                        $subId     = (int)$sub['id'];
+                        $criterias = $criteriaMap[$subId] ?? [];
+                        foreach ($criterias as $cri) {
+                            $criId = (int)$cri['id'];
+                            $total = $countMap[$ruasId][$subId][$criId] ?? 0;
+
+                            $dataToExport[] = [
+                                $ruasName,
+                                $cat['category_code'] . ' - ' . $cat['name'],
+                                $sub['category_code'] . ' - ' . $sub['name'],
+                                $cri['criteria_code'] . ' - ' . $cri['name'],
+                                $total
+                            ];
+                        }
+                    }
+                }
+            }
+        }
+
+        // Masukkan semua data sekaligus ke sheet
+        if (!empty($dataToExport)) {
+            $sheet->fromArray($dataToExport, null, 'A2');
+        }
+
+        // Autosize kolom
+        foreach (range('A', 'E') as $column) {
+            $sheet->getColumnDimension($column)->setAutoSize(true);
+        }
+
+        // Output
+        $filename = 'rekap_dokumen_per_criteria.xlsx';
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header("Content-Disposition: attachment; filename=\"{$filename}\"");
+        (new Xlsx($spreadsheet))->save('php://output');
+        exit;
+    }
+
+    // public function summaryData()
+    // {
+    //     $ruasModel     = $this->ruasModel;
+    //     $categoryModel = $this->categoryModel;
+    //     $criteriaModel = $this->criteriaModel;
+    //     $documentModel = $this->documentModel;
+
+    //     $ruasList = $ruasModel
+    //         ->where('initial !=', 'ALL')
+    //         ->orderBy('name', 'ASC')
+    //         ->findAll();
+
+    //     $spreadsheet = new Spreadsheet();
+    //     $sheet = $spreadsheet->getActiveSheet();
+
+    //     // Header
+    //     $sheet->fromArray(
+    //         [['Ruas', 'Category', 'Subcategory', 'Criteria', 'Total Files']],
+    //         null,
+    //         'A1'
+    //     );
+
+    //     $row = 2;
+
+    //     foreach ($ruasList as $ruas) {
+    //         $ruasId   = (int) $ruas['id'];
+    //         $ruasName = $ruas['name'];
+
+    //         // Category (non-divisi, samakan dengan dashboard)
+    //         $categories = $categoryModel
+    //             ->where('is_divisi', 0)
+    //             ->where('ruas_id', 0)
+    //             ->findAll();
+
+    //         foreach ($categories as $cat) {
+    //             $catId = (int) $cat['id'];
+
+    //             // Subcategory
+    //             $subcats = $categoryModel
+    //                 ->where('parent', $catId)
+    //                 ->findAll();
+
+    //             // =========================
+    //             // CATEGORY TANPA SUBCATEGORY
+    //             // =========================
+    //             if (empty($subcats)) {
+    //                 $criterias = $criteriaModel
+    //                     ->where('category_id', $catId)
+    //                     ->findAll();
+
+    //                 foreach ($criterias as $cri) {
+    //                     $total = $documentModel
+    //                         ->where('ruas_id', $ruasId)
+    //                         ->where('category_id', $catId)
+    //                         ->where('criteria_id', (int)$cri['id'])
+    //                         ->where('is_deleted !=', 1)
+    //                         ->countAllResults();
+
+    //                     $sheet->fromArray([
+    //                         $ruasName,
+    //                         $cat['category_code'] . ' - ' . $cat['name'],
+    //                         '',
+    //                         $cri['criteria_code'] . ' - ' . $cri['name'],
+    //                         $total
+    //                     ], null, "A{$row}");
+
+    //                     $row++;
+    //                 }
+    //                 continue;
+    //             }
+
+    //             // =========================
+    //             // CATEGORY DENGAN SUBCATEGORY
+    //             // =========================
+    //             foreach ($subcats as $sub) {
+    //                 $subId = (int) $sub['id'];
+
+    //                 $criterias = $criteriaModel
+    //                     ->where('category_id', $subId)
+    //                     ->findAll();
+
+    //                 foreach ($criterias as $cri) {
+    //                     $total = $documentModel
+    //                         ->where('ruas_id', $ruasId)
+    //                         ->where('category_id', $subId)
+    //                         ->where('criteria_id', (int)$cri['id'])
+    //                         ->where('is_deleted !=', 1)
+    //                         ->countAllResults();
+
+    //                     $sheet->fromArray([
+    //                         $ruasName,
+    //                         $cat['category_code'] . ' - ' . $cat['name'],
+    //                         $sub['category_code'] . ' - ' . $sub['name'],
+    //                         $cri['criteria_code'] . ' - ' . $cri['name'],
+    //                         $total
+    //                     ], null, "A{$row}");
+
+    //                     $row++;
+    //                 }
+    //             }
+    //         }
+    //     }
+
+    //     foreach (range('A', $sheet->getHighestColumn()) as $column) {
+    //         $sheet->getColumnDimension($column)->setAutoSize(true);
+    //     }
+
+    //     // Output Excel
+    //     $filename = 'rekap_dokumen_per_criteria.xlsx';
+
+    //     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    //     header("Content-Disposition: attachment; filename=\"{$filename}\"");
+
+    //     (new Xlsx($spreadsheet))->save('php://output');
+    //     exit;
+    // }
 }
