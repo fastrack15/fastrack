@@ -109,13 +109,15 @@ class DocumentController extends BaseController
                     <button class="btn btn-xs btn-icon btn-icon-circle btn-primary btn-preview" 
                         data-id="' . esc($row['id']) . '" 
                         data-toggle="modal" 
-                        data-target="#exampleModalReview-' . esc($row['id']) . '">
+                        data-target="#exampleModalReview-' . esc($row['id']) . '"
+                        title="Preview Dokumen">
                         <i data-feather="eye" style="width: 15px;"></i>
                     </button>
 
                     <button class="btn btn-xs btn-icon btn-icon-circle btn-primary copy-preview-btn" 
                         data-id="' . esc($row['id']) . '" 
-                        data-preview="' . base_url('preview/' . $row['link_eksternal']) . '">
+                        data-preview="' . base_url('preview/' . $row['link_eksternal']) . '"
+                        title="Copy Link Preview">
                         <i data-feather="link-2" style="width: 15px;"></i>
                     </button>
 

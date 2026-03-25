@@ -54,7 +54,6 @@ class MapController extends BaseController
         $panjangJTTB = $this->dataRuasModel->selectSum('km_terbangun')->where('status !=', 'belum konstruksi')->first()['km_terbangun'];
         $panjangJTTB = round($panjangJTTB, 0);
         $dataRuasJTTB = $this->dataRuasModel->getRuasJTTB();
-        // dd($dataRuasJTTB);
 
         // JTO
         $ruasJTO = $this->seksiModel->select('kode_ruas')->where('status_seksi', 'operasi')->findAll();
@@ -70,7 +69,6 @@ class MapController extends BaseController
         $ruasJSTK = array_column($ruasJTSK, 'kode_ruas');
         $totalJTSK = countUniqueNumericRuas($ruasJSTK);
         $dataRuasJTSK = $this->kontrakModel->getJTSK();
-        // dd($dataRuasJTSK);
 
         $data = [
             'total_JTTS' => $totalJTTS,
@@ -95,11 +93,15 @@ class MapController extends BaseController
     public function detail($kodeRuas)
     {
         $dataRuasPopUp = $this->dataRuasModel->where('kode_ruas', $kodeRuas)->first();
-        $dataSeksiPopUp = $this->seksiModel->where('kode_ruas',$kodeRuas)->findAll();
+        $dataSeksiPopUp = $this->seksiModel->where('kode_ruas', $kodeRuas)->findAll();
+        $dataKontrakPopUp = $this->kontrakModel->where('kode_ruas', $kodeRuas)->orderBy('created_at_kontrak', 'ASC')->findAll();
+        $dataProgress = $this->dataRuasModel->select(['progres_lahan', 'progres_konstruksi'])->where('kode_ruas', $kodeRuas)->first();
 
         return $this->response->setJSON([
             'ruas' => $dataRuasPopUp,
-            'seksi' => $dataSeksiPopUp
+            'seksi' => $dataSeksiPopUp,
+            'kontrak' => $dataKontrakPopUp,
+            'progress' => $dataProgress
         ]);
     }
 
@@ -129,10 +131,128 @@ class MapController extends BaseController
         return view('admin-map/index', $data);
     }
 
-    public function addPolyline() {
+    public function addPolyline()
+    {
         $getData = $this->request->getPost();
         $file = $this->request->getFile('file');
+        $originalName = $file->getName();
 
-        dd([$getData, $file]);
+        $file->move('data', $originalName);
+
+        $upload = $this->polylineModel->save([
+            'kode_polyline' => $getData['nama_ruas'],
+            'warna' => $getData['warna'],
+            'file' => $originalName
+        ]);
+
+        if (!$upload) {
+            return redirect()->back()->with('error', 'Gagal mengunggah polyline.');
+        }
+
+        return redirect()->to('beranda/map/admin')->with('success-polyline', 'Polyline berhasil diunggah.');
+    }
+
+    public function deletePolyline($id)
+    {
+        $polyline = $this->polylineModel->find($id);
+
+        if (!$polyline) {
+            return redirect()->back()->with('error', 'Polyline tidak ditemukan.');
+        }
+
+        // Hapus file polyline dari server
+        $filePath = 'data/' . $polyline['file'];
+        if (file_exists($filePath)) {
+            unlink($filePath);
+        }
+
+        // Hapus data polyline dari database
+        $this->polylineModel->delete($id);
+
+        return redirect()->to('beranda/map/admin')->with('success-polyline', 'Polyline berhasil dihapus.');
+    }
+
+    public function updatePolyline($id)
+    {
+        $polyline = $this->polylineModel->find($id);
+
+        if (!$polyline) {
+            return redirect()->back()->with('error', 'Polyline tidak ditemukan.');
+        }
+
+        $getData = $this->request->getPost();
+
+        // Update data polyline di database
+        $this->polylineModel->update($id, [
+            'kode_polyline' => $getData['nama_ruas'],
+            'warna' => $getData['warna'],
+        ]);
+
+        return redirect()->to('beranda/map/admin')->with('success-polyline', 'Polyline berhasil diperbarui.');
+    }
+
+    public function addMarker()
+    {
+        $getData = $this->request->getPost();
+
+        $longlat = $getData['longlat'];
+        $longlat = explode(',', $longlat);
+        $latitude = $longlat[0];
+        $longitude = $longlat[1];
+
+        $upload = $this->markerModel->save([
+            'title' => $getData['title'],
+            'sta' => $getData['sta'],
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+            'stream' => $getData['stream']
+        ]);
+
+        if (!$upload) {
+            return redirect()->back()->with('error', 'Gagal menambahkan marker.');
+        }
+
+        return redirect()->to('beranda/map/admin')->with('success-marker', 'Marker berhasil ditambahkan.');
+    }
+
+    public function deleteMarker($id)
+    {
+        $marker = $this->markerModel->find($id);
+
+        if (!$marker) {
+            return redirect()->back()->with('error', 'Marker tidak ditemukan.');
+        }
+
+        // Hapus data marker dari database
+        $this->markerModel->delete($id);
+
+        return redirect()->to('beranda/map/admin')->with('success-marker', 'Marker berhasil dihapus.');
+    }
+
+    public function updateMarker($id)
+    {
+        $marker = $this->markerModel->find($id);
+
+        if (!$marker) {
+            return redirect()->back()->with('error', 'Marker tidak ditemukan.');
+        }
+
+        $getData = $this->request->getPost();
+
+        $longlat = $getData['longlat'];
+        $longlat = explode(',', $longlat);
+        $latitude = $longlat[0];
+        $longitude = $longlat[1];
+
+        // Update data marker di database
+        $this->markerModel->update($id, [
+            'title' => $getData['title'],
+            'sta' => $getData['sta'],
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+            'stream' => $getData['stream']
+        ]);
+
+        return redirect()->to('beranda/map/admin')->with('success-marker', 'Marker berhasil diperbarui.');
     }
 }

@@ -50,7 +50,7 @@
 
                 <div class="form-group" style="width: 250px;">
                     <select id="criteriaSelect" class="form-control">
-                        <option value="">Semua Criteria</option>
+                        <option value="">Semua Criteria</option>x
                     </select>
                 </div>
 
@@ -323,14 +323,15 @@
             if (!categoryList) return;
 
             // Reset awal berdasarkan target
-            categoryList.innerHTML =
-                targetId === 'categorySelect' ?
-                '<option value="">Semua Category</option>' :
-                '<option value="" disabled selected>-- Select Category --</option>';
+            // categoryList.innerHTML =
+            //     targetId === 'categorySelect' ?
+            //     '<option value="">Semua Category</option>' :
+            //     '<option value="" disabled selected>-- Select Category --</option>';
 
+            const baseUrl = "<?= base_url() ?>";
             const url = ruasId ?
-                `/beranda/getCategory/${ruasId}` :
-                `/beranda/getCategory`;
+                `${baseUrl}/beranda/getCategory/${ruasId}` :
+                `${baseUrl}/beranda/getCategory`;
 
             try {
                 const response = await fetch(url)
@@ -347,7 +348,7 @@
         // Render hasil category ke dropdown target
         function renderCategories(categories, targetId) {
             const categoryList = document.getElementById(targetId);
-            if (!categoryList) return;
+            if (!categoryList || !Array.isArray(categories)) return;
 
             categoryList.innerHTML =
                 targetId === 'categorySelect' ?
@@ -417,11 +418,15 @@
             // Jika category kosong, berhenti di sini
             if (!categoryId) return;
 
+            const baseUrl = "<?= base_url() ?>";
+
             try {
-                const response = await fetch(`/beranda/getCriteria/${categoryId}`);
+                const response = await fetch(`${baseUrl}/beranda/getCriteria/${categoryId}`);
                 if (!response.ok) throw new Error('Network response was not ok');
 
                 const criteria = await response.json();
+
+                if (!Array.isArray(criteria)) return;
 
                 // Tambahkan opsi berdasarkan hasil fetch
                 criteria.forEach((item) => {
@@ -434,6 +439,34 @@
                 console.error('Error fetching criteria:', error);
             }
         }
+    });
+</script>
+
+<!-- Load Tags -->
+<script>
+    document.addEventListener('DOMContentLoaded', async function() {
+
+        const tagsSelect = document.getElementById('input_tags_filter');
+
+        try {
+            const response = await fetch('/beranda/getTags');
+            const tags = await response.json();
+
+            let html = '';
+
+            // Loop object
+            Object.entries(tags).forEach(([tagName, count]) => {
+                html += `<option value="${tagName}">
+                        ${tagName}
+                     </option>`;
+            });
+
+            tagsSelect.innerHTML = html;
+
+        } catch (error) {
+            console.error(error);
+        }
+
     });
 </script>
 
@@ -595,12 +628,14 @@
                             Swal.fire({
                                 title: "Upload Finished",
                                 text: "Upload finished, but some files failed to assemble.",
+                                showConfirmButton: false,
                                 icon: "warning"
                             });
                         } else {
                             Swal.fire({
                                 title: "Success",
                                 text: "All files have been uploaded successfully.",
+                                showConfirmButton: false,
                                 icon: "success"
                             });
                         }
@@ -616,6 +651,7 @@
                         Swal.fire({
                             title: "Upload Finished",
                             text: "Upload finished, but some files failed to assemble.",
+                            showConfirmButton: false,
                             icon: "warning"
                         });
                         window.location.reload();
@@ -832,8 +868,6 @@
         });
     });
 </script>
-
-
 
 <!-- Stop Video -->
 <script>
@@ -1487,7 +1521,7 @@
             statusEl.textContent = 'Preparing files for download. Please wait...';
 
             try {
-                const resp = await fetch('<?= base_url('beranda/document/batchDownload') ?>', {
+                const resp = await fetch('', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'

@@ -22,7 +22,7 @@ const icons = {
   }),
   small: L.icon({
     iconUrl: "/img/cctv.png",
-    iconSize: [12, 20],
+    iconSize: [20, 20],
     iconAnchor: [6, 30],
     popupAnchor: [7, -30],
   }),
@@ -46,10 +46,9 @@ async function loadMarkers() {
     const markerCluster = L.markerClusterGroup();
 
     markersData.forEach((item) => {
-      const marker = L.marker(
-        [item.latitude, item.longitude],
-        { icon: icons.small }
-      ).bindPopup(`
+      const marker = L.marker([item.latitude, item.longitude], {
+        icon: icons.small,
+      }).bindPopup(`
         <div class="text-center">
           <b>${item.title}</b><br>
           STA ${item.sta}<br><br>
@@ -77,7 +76,6 @@ async function loadMarkers() {
         marker.setIcon(icon);
       });
     });
-
   } catch (error) {
     console.error("Gagal load marker:", error);
   }
@@ -86,51 +84,86 @@ async function loadMarkers() {
 // 🔥 PANGGIL SEKALI
 loadMarkers();
 
-
-
 // =============================
 //  LOAD GEOJSON POLYLINE
 // =============================
+// async function loadPolylines() {
+//   try {
+//     const response = await fetch("/beranda/map/data");
+
+//     const result = await response.json();
+
+//     // ambil polylines dari response
+//     const polylines = result.polylines;
+
+//     polylines.forEach(async (item) => {
+//       try {
+//         // fetch geojson per polyline
+//         const geoRes = await fetch("/data/" + item.file);
+//         const geoJson = await geoRes.json();
+
+//         L.geoJSON(geoJson, {
+//           style: {
+//             color: item.warna || "blue",
+//             weight: 4,
+//           },
+//           onEachFeature: function (feature, layer) {
+//             layer.bindPopup(`
+//               <div>
+//                 <b>${item.nama_ruas}</b><br>
+//                 Kode Ruas : ${item.kode_ruas}
+//               </div>
+//             `);
+
+//             // optional: klik polyline → load detail
+//             layer.on("click", () => {
+//               test(item.kode_ruas); // fungsi popup modal Anda
+//             });
+//           },
+//         }).addTo(map);
+//       } catch (geoErr) {
+//         console.error("Gagal load GeoJSON:", item.file, geoErr);
+//       }
+//     });
+//   } catch (err) {
+//     console.error("Gagal load polylines dari DB:", err);
+//   }
+// }
+
+// loadPolylines();
+
 async function loadPolylines() {
   try {
     const response = await fetch("/beranda/map/data");
-
     const result = await response.json();
-
-    // ambil polylines dari response
     const polylines = result.polylines;
 
     polylines.forEach(async (item) => {
       try {
-        // fetch geojson per polyline
-        const geoRes = await fetch('/data/'+ item.file);
+        const geoRes = await fetch("/data/" + item.file);
         const geoJson = await geoRes.json();
 
         L.geoJSON(geoJson, {
           style: {
             color: item.warna || "blue",
-            weight: 4,
+            weight: 3,
           },
-          onEachFeature: function (feature, layer) {
-            layer.bindPopup(`
-              <div>
-                <b>${item.nama_ruas}</b><br>
-                Kode Ruas : ${item.kode_ruas}
-              </div>
-            `);
 
-            // optional: klik polyline → load detail
-            layer.on("click", () => {
-              test(item.kode_ruas); // fungsi popup modal Anda
+          onEachFeature: function (feature, layer) {
+            // klik polyline
+            layer.on("click", function () {
+              // ambil data berdasarkan kode polyline
+              test(item.kode_polyline);
+
+              // buka modal
+              $("#modalPolyline").modal("show");
             });
           },
         }).addTo(map);
-
       } catch (geoErr) {
         console.error("Gagal load GeoJSON:", item.file, geoErr);
       }
     });
-
   } catch (err) {
     console.error("Gagal load polylines dari DB:", err);
   }

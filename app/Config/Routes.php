@@ -22,6 +22,7 @@ $routes->group('beranda', function ($routes) {
     $routes->post('generate', 'Home::regenerateLinks');
     $routes->get('getCriteria/(:num)', 'Home::getCriteria/$1');
     $routes->get('getCategory/(:num)', 'Home::getCategory/$1');
+    $routes->get('getTags', 'Home::getTags');
     $routes->get('getCategory', 'Home::getCategory');
     $routes->get('getFilter/(:num)', 'Home::getFilter/$1');
     $routes->get('chart-data/(:num)', 'Home::chartData/$1');
@@ -83,6 +84,11 @@ $routes->group('beranda', function ($routes) {
         $routes->get('data', 'MapController::data');
         $routes->get('admin', 'MapController::admin');
         $routes->post('polyline', 'MapController::addPolyline');
+        $routes->post('polyline/delete/(:num)', 'MapController::deletePolyline/$1');
+        $routes->post('polyline/update/(:num)', 'MapController::updatePolyline/$1');
+        $routes->post('marker', 'MapController::addMarker');
+        $routes->post('marker/delete/(:num)', 'MapController::deleteMarker/$1');
+        $routes->post('marker/update/(:num)', 'MapController::updateMarker/$1');
     });
     $routes->group('kepatuhan', function ($routes) {
         $routes->get('/', 'KepatuhanController::index');

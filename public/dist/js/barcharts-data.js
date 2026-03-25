@@ -19,6 +19,10 @@ var echartsConfig = function (ruasId = 0) {
           return parseInt(v, 10) || 0;
         });
 
+        var filesizes = (res.filesizes || []).map(function (v) {
+          return parseInt(v, 10) || 0;
+        });
+
         // Hitung nilai maksimum untuk yAxis
         var maxVal = values.length ? Math.max(...values) : 0;
         if (maxVal <= 0) maxVal = 1;
@@ -30,6 +34,16 @@ var echartsConfig = function (ruasId = 0) {
         // Init chart sekali aja
         if (!eChartInstance) {
           eChartInstance = echarts.init(document.getElementById("e_chart_1"));
+        }
+
+        function formatBytes(bytes) {
+          if (bytes === 0) return "0 B";
+          var k = 1024;
+          var sizes = ["B", "KB", "MB", "GB"];
+          var i = Math.floor(Math.log(bytes) / Math.log(k));
+          return (
+            parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i]
+          );
         }
 
         var option = {
@@ -50,8 +64,15 @@ var echartsConfig = function (ruasId = 0) {
               var p = params[0];
               var idx = p.dataIndex;
               var fullDate = res.labels[idx] || "";
+              var size = filesizes[idx] || 0;
+
               return (
-                (fullDate ? fullDate + "<br/>" : "") + "Upload: " + p.value
+                (fullDate ? fullDate + "<br/>" : "") +
+                "Upload: " +
+                p.value +
+                "<br/>" +
+                "Size: " +
+                formatBytes(size)
               );
             },
           },

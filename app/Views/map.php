@@ -21,14 +21,16 @@
     }
 
     #table-ppjt td,
-    #table-teknis td {
+    #table-teknis td,
+    #table-operasi-laik td,
+    #table-operasi-kepmen td {
         border: none !important;
         padding: 0;
     }
 
-    #table-operasi td,
-    #table-operasi th {
-        padding: 0;
+    #table-konstruksi * {
+        font-size: 10px;
+        padding: 0.25rem;
     }
 </style>
 
@@ -269,7 +271,7 @@
 <?= $this->include('modals/modal_jtsk') ?>
 
 <!-- Modal Isu -->
-<?= $this->include('modals/modal_isu') ?>
+<?= $this->include('modals/modal_polyline') ?>
 
 <?= $this->endSection() ?>
 
@@ -355,6 +357,11 @@
 <script>
     let dataFilter = document.getElementById('datePicker');
 
+    dataFilter.addEventListener('change', function() {
+        const selectedDate = this.value;
+        console.log('Selected month:', selectedDate);
+    });
+
     function reverseDate(params) {
         return params.split('-').reverse().join('-')
     }
@@ -365,7 +372,56 @@
             const data = await response.json()
             const tablePPJT = document.getElementById('table-ppjt');
             const tableTeknis = document.getElementById('table-teknis')
-            const tableOperasi = document.getElementById('table-operasi');
+            const tableOperasiLaik = document.getElementById('table-operasi-laik');
+            const tableOperasiKepmen = document.getElementById('table-operasi-kepmen');
+            const tableKonstruksi = document.getElementById('table-konstruksi');
+            const progresPembebasanLahan = document.getElementById('progres-pembebasan-lahan');
+            const progresKonstruksi = document.getElementById('progres-konstruksi');
+
+            // RESET TABLE
+            tablePPJT.innerHTML = ''
+            tableTeknis.innerHTML = ''
+            tableOperasiLaik.querySelector('tbody').innerHTML = ''
+            tableOperasiKepmen.querySelector('tbody').innerHTML = ''
+            tableKonstruksi.querySelector('tbody').innerHTML = ''
+            progresPembebasanLahan.innerHTML = ''
+            progresKonstruksi.innerHTML = ''
+
+            // CEK DATA
+            if (!data.ruas) {
+                tablePPJT.innerHTML = `
+                <tbody>
+                    <tr>
+                        <td class="text-center text-danger">
+                            Data tidak ditemukan
+                        </td>
+                    </tr>
+                </tbody>
+            `
+
+                tableTeknis.innerHTML = `
+                <tbody>
+                    <tr>
+                        <td class="text-center text-danger">
+                            Data tidak ditemukan
+                        </td>
+                    </tr>
+                </tbody>
+            `
+
+
+                return
+            }
+
+            if (!data.kontrak || data.kontrak.length === 0) {
+                tableKonstruksi.querySelector('tbody').innerHTML = `
+                <tr>
+                    <td colspan="8" class="text-center text-danger">
+                        Data tidak ditemukan
+                    </td>
+                </tr>
+            `
+            }
 
             const ekuitas = data.ruas.ekuitas
             const nilaiInvestasi = data.ruas.nilai_investasi
@@ -531,25 +587,83 @@
                     </tr>
             `;
 
-            // table operasi
-            const tbodyOperasi = tableOperasi.querySelector('tbody')
+            // table konstruksi
+            const tbodyKonstruksi = tableKonstruksi.querySelector('tbody')
+
+            data.kontrak.forEach(kontrak => {
+                tbodyKonstruksi.innerHTML += `
+                <tr>
+                    <td style="max-width:100px;">
+                        <div class="text-truncate" title="${kontrak.paket_kontrak}">
+                            ${kontrak.paket_kontrak}
+                        </div>
+                    </td>
+                    <td style="max-width:100px;">
+                        <div class="text-truncate" title="${kontrak.kontraktor}">
+                            ${kontrak.kontraktor}
+                        </div>
+                    </td>
+                    <td style="max-width:100px;">
+                        <div class="text-truncate" title="${kontrak.konsultan_rta}">
+                            ${kontrak.konsultan_rta}
+                        </div>
+                    </td>
+                    <td style="max-width:100px;">
+                        <div class="text-truncate" title="${kontrak.supervisi}">
+                            ${kontrak.supervisi}
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        Rp ${Math.round(kontrak.nilai_kontrak).toLocaleString()} M
+                    </td>
+                    <td class="text-center">
+                        ${Math.round(kontrak.progres_lahan_kontrak)}%
+                    </td>
+                    <td class="text-center">
+                        ${Math.round(kontrak.progres_konstruksi_kontrak)}%
+                    </td>
+                </tr>
+            `;
+            });
+
+            // table operasi laik
+            const tbodyOperasi = tableOperasiLaik.querySelector('tbody')
             let ind = 0;
             data.seksi.forEach(seksi => {
                 const data = String.fromCharCode(97 + ind)
                 tbodyOperasi.innerHTML += `
                     <tr>
                         <td class="pl-3">${data}. ${seksi.seksi}</td>
+                        <td class="text-center">:</td>
                         <td class="text-center">${seksi.slfo}</td>
-                        <td class="text-center">${seksi.kepmen_operasi}</td>
                     </tr>
                 `;
                 ind++;
             });
+
+            // table operasi kepmen
+            const tbodyOperasiKepmen = tableOperasiKepmen.querySelector('tbody')
+            let indexing = 0;
+            data.seksi.forEach(seksi => {
+                const data = String.fromCharCode(97 + indexing)
+                tbodyOperasiKepmen.innerHTML += `
+                    <tr>
+                        <td class="pl-3">${data}. ${seksi.seksi}</td>
+                        <td class="text-center">:</td>
+                        <td class="text-center">${seksi.kepmen_operasi}</td>
+                    </tr>
+                `;
+                indexing++;
+            });
+
+            // progres pembebasan lahan dan konstruksi
+            progresPembebasanLahan.innerHTML = `Progress Pembebasan Lahan : ${Math.round(data.progress.progres_lahan)}%`
+            progresKonstruksi.innerHTML = `Progress Konstruksi : ${Math.round(data.progress.progres_konstruksi)}%`
         } catch (error) {
             console.error('Error fetching Pop Up:', error);
         }
     }
 
-    test('4');
+    // test('2');
 </script>
 <?= $this->endSection() ?>

@@ -37,9 +37,9 @@
             </div>
         </div>
         <div class="card-body">
-            <?php if (session()->getFlashdata('success')): ?>
+            <?php if (session()->getFlashdata('success-polyline')): ?>
                 <div class="alert alert-inv alert-inv-success alert-wth-icon alert-dismissible fade show" role="alert">
-                    <span class="alert-icon-wrap"><i class="zmdi zmdi-check-circle"></i></span> <?= session()->getFlashdata('success') ?>
+                    <span class="alert-icon-wrap"><i class="zmdi zmdi-check-circle"></i></span> <?= session()->getFlashdata('success-polyline') ?>
                     <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -62,13 +62,12 @@
                                 <td><?= $polyline['warna'] ?></td>
                                 <td><?= $polyline['file'] ?></td>
                                 <td>
-                                    <button type="button" class="btn btn-sm btn-secondary" style="box-shadow: 0 2px 4px rgba(0,0,0,0.2);" data-toggle="modal" data-target="#exampleModalEditUser-" data-toggle="tooltip" data-placement="top" title="Edit User">
+                                    <button type="button" class="btn btn-sm btn-secondary" style="box-shadow: 0 2px 4px rgba(0,0,0,0.2);" data-toggle="modal" data-target="#exampleModalEditPolyline-<?= $polyline['id'] ?>" data-toggle="tooltip" data-placement="top" title="Edit Polyline">
                                         <i data-feather="edit"></i>
                                     </button>
-                                    <form action="<?= base_url('beranda/user/delete/') ?>" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this user?');">
+                                    <form action="<?= base_url('beranda/map/polyline/delete/' . $polyline['id']) ?>" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this polyline?');">
                                         <?= csrf_field() ?>
-                                        <input type="hidden" name="_id" value="">
-                                        <button type="submit" class="btn btn-sm btn-secondary" style="box-shadow: 0 2px 4px rgba(0,0,0,0.2);" data-toggle="tooltip" data-placement="top" title="Delete User">
+                                        <button type="submit" class="btn btn-sm btn-secondary" style="box-shadow: 0 2px 4px rgba(0,0,0,0.2);" data-toggle="tooltip" data-placement="top" title="Delete Polyline">
                                             <i data-feather="trash-2"></i>
                                         </button>
                                     </form>
@@ -91,9 +90,9 @@
             </div>
         </div>
         <div class="card-body">
-            <?php if (session()->getFlashdata('success')): ?>
+            <?php if (session()->getFlashdata('success-marker')): ?>
                 <div class="alert alert-inv alert-inv-success alert-wth-icon alert-dismissible fade show" role="alert">
-                    <span class="alert-icon-wrap"><i class="zmdi zmdi-check-circle"></i></span> <?= session()->getFlashdata('success') ?>
+                    <span class="alert-icon-wrap"><i class="zmdi zmdi-check-circle"></i></span> <?= session()->getFlashdata('success-marker') ?>
                     <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -118,13 +117,12 @@
                                 <td><?= $marker['latitude'] ?>, <?= $marker['longitude'] ?></td>
                                 <td><?= $marker['stream'] ?></td>
                                 <td>
-                                    <button type="button" class="btn btn-sm btn-secondary" style="box-shadow: 0 2px 4px rgba(0,0,0,0.2);" data-toggle="modal" data-target="#exampleModalEditUser-" data-toggle="tooltip" data-placement="top" title="Edit User">
+                                    <button type="button" class="btn btn-sm btn-secondary" style="box-shadow: 0 2px 4px rgba(0,0,0,0.2);" data-toggle="modal" data-target="#exampleModalEditMarker-<?= $marker['id'] ?>" data-toggle="tooltip" data-placement="top" title="Edit Marker">
                                         <i data-feather="edit"></i>
                                     </button>
-                                    <form action="<?= base_url('beranda/user/delete/') ?>" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this user?');">
+                                    <form action="<?= base_url('beranda/map/marker/delete/' . $marker['id']) ?>" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this marker?');">
                                         <?= csrf_field() ?>
-                                        <input type="hidden" name="_id" value="">
-                                        <button type="submit" class="btn btn-sm btn-secondary" style="box-shadow: 0 2px 4px rgba(0,0,0,0.2);" data-toggle="tooltip" data-placement="top" title="Delete User">
+                                        <button type="submit" class="btn btn-sm btn-secondary" style="box-shadow: 0 2px 4px rgba(0,0,0,0.2);" data-toggle="tooltip" data-placement="top" title="Delete Marker">
                                             <i data-feather="trash-2"></i>
                                         </button>
                                     </form>
@@ -139,7 +137,7 @@
 </div>
 
 
-<!-- Modal Tambah Polyline-->
+<!-- Modal Tambah Polyline -->
 <div class="modal fade" id="exampleModalAddPolyline" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenter" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
@@ -182,12 +180,110 @@
                     </div>
             </div>
             <div class="modal-footer">
-                <button type="submit" class="btn btn-primary btn-md">Save</button>
+                <button type="submit" class="btn btn-primary btn-md">Upload</button>
             </div>
             </form>
         </div>
     </div>
 </div>
+
+<!-- Modal Edit Polyline -->
+<?php foreach ($polylines as $polyline): ?>
+    <div class="modal fade" id="exampleModalEditPolyline-<?= $polyline['id'] ?>" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenter" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title font-weight-bold">EDIT POLYLINE</h3>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form action="<?= base_url('beranda/map/polyline/update/' . $polyline['id']) ?>" method="post">
+                        <?= csrf_field() ?>
+                        <label for="nama_ruas">Ruas</label>
+                        <select name="nama_ruas" id="nama_ruas" class="form-control mb-2" required>
+                            <option value="" disabled selected>Select Ruas</option>
+                            <?php foreach ($ruas as $r) : ?>
+                                <option value="<?= $r['kode_ruas'] ?>" <?= $r['kode_ruas'] == $polyline['kode_polyline'] ? 'selected' : '' ?>><?= $r['nama_ruas'] ?></option>
+                            <?php endforeach ?>
+                        </select>
+                        <label for="warna">Color</label>
+                        <select name="warna" id="warna" class="form-control mb-2" required>
+                            <option value="green" <?= ($polyline['warna'] == "green") ? "selected" : "" ?>>Green</option>
+                            <option value="blue" <?= ($polyline['warna'] == "blue") ? "selected" : "" ?>>Blue</option>
+                        </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary btn-md">Update</button>
+                </div>
+                </form>
+            </div>
+        </div>
+    </div>
+<?php endforeach; ?>
+
+<!-- Modal Tambah Marker -->
+<div class="modal fade" id="exampleModalAddMarker" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenter" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title font-weight-bold">ADD MARKER</h3>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form action="<?= base_url('beranda/map/marker') ?>" enctype="multipart/form-data" method="post">
+                    <?= csrf_field() ?>
+                    <label for="title">Title</label>
+                    <input type="text" name="title" id="title" placeholder="e.g., Palembang - Betung 3" required class="form-control mb-2">
+                    <label for="sta">STA</label>
+                    <input type="text" name="sta" id="sta" placeholder="e.g., 104+500" required class="form-control mb-2">
+                    <label for="longlat">Longitude & Latitude</label>
+                    <input type="text" name="longlat" id="longlat" placeholder="e.g., 104.500, -2.500" required class="form-control mb-2">
+                    <label for="stream">Stream</label>
+                    <input type="text" name="stream" id="stream" required class="form-control mb-2">
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary btn-md">Upload</button>
+            </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edit Marker -->
+<?php foreach ($markers as $marker): ?>
+    <div class="modal fade" id="exampleModalEditMarker-<?= $marker['id'] ?>" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenter" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title font-weight-bold">EDIT MARKER</h3>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form action="<?= base_url('beranda/map/marker/update/' . $marker['id']) ?>" method="post">
+                        <?= csrf_field() ?>
+                        <label for="title">Title</label>
+                        <input type="text" name="title" id="title" value="<?= $marker['title'] ?>" required class="form-control mb-2">
+                        <label for="sta">STA</label>
+                        <input type="text" name="sta" id="sta" value="<?= $marker['sta'] ?>" required class="form-control mb-2">
+                        <label for="longlat">Longitude & Latitude</label>
+                        <input type="text" name="longlat" id="longlat" value="<?= $marker['longitude'] . ', ' . $marker['latitude'] ?>" required class="form-control mb-2">
+                        <label for="stream">Stream</label>
+                        <input type="text" name="stream" id="stream" value="<?= $marker['stream'] ?>" required class="form-control mb-2">
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary btn-md">Update</button>
+                </div>
+                </form>
+            </div>
+        </div>
+    </div>
+<?php endforeach; ?>
 
 
 <?= $this->endSection(); ?>

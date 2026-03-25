@@ -88,5 +88,5 @@ class Autoload extends AutoloadConfig
      *
      * @var list<string>
      */
-    public $helpers = ['format', 'ruas'];
+    public $helpers = ['format', 'ruas', 'getcutoffrange', 'statusicon'];
 }

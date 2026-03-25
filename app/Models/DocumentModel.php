@@ -124,7 +124,9 @@ class DocumentModel extends Model
                 $tag = trim((string) $tag);
                 if ($tag === '') continue;
                 $escaped = $this->db->escapeLikeString($tag);
-                $builder->orWhere("CONCAT(' ', COALESCE(tbl_document.tags, ''), ' ') LIKE '% " . $escaped . " %' ESCAPE '!'");
+                // $builder->orWhere("CONCAT(' ', COALESCE(tbl_document.tags, ''), ' ') LIKE '% " . $escaped . " %' ESCAPE '!'");
+                // Ganti baris orWhere Anda dengan ini:
+                $builder->orWhere("CONCAT(' ', REPLACE(COALESCE(tbl_document.tags, ''), ',', ' '), ' ') LIKE '% " . $escaped . " %' ESCAPE '!'");
             }
             $builder->groupEnd();
         }
@@ -185,7 +187,9 @@ class DocumentModel extends Model
                 $tag = trim((string) $tag);
                 if ($tag === '') continue;
                 $escaped = $this->db->escapeLikeString($tag);
-                $builder->orWhere("CONCAT(' ', COALESCE(tbl_document.tags, ''), ' ') LIKE '% " . $escaped . " %' ESCAPE '!'");
+                // $builder->orWhere("CONCAT(' ', COALESCE(tbl_document.tags, ''), ' ') LIKE '% " . $escaped . " %' ESCAPE '!'");
+                // Ganti baris orWhere Anda dengan ini:
+                $builder->orWhere("CONCAT(' ', REPLACE(COALESCE(tbl_document.tags, ''), ',', ' '), ' ') LIKE '% " . $escaped . " %' ESCAPE '!'");
             }
             $builder->groupEnd();
         }
@@ -208,46 +212,93 @@ class DocumentModel extends Model
         return $builder->countAllResults();
     }
 
-    public function getUploadStatsLast31Days($ruasId = 0)
+    public function getUploadStatsLast31Days(int $ruasId = 0): array
     {
         $db = \Config\Database::connect();
 
-        // Ambil total upload per tanggal (31 hari terakhir)
         $builder = $db->table($this->table);
-        $builder->select("DATE(upload_date) as upload_date, COUNT(*) as total");
+        $builder->select("
+        DATE(upload_date) as upload_date,
+        COUNT(*) as total,
+        COALESCE(SUM(filesize), 0) as filesize
+    ");
         $builder->where("upload_date >=", date('Y-m-d', strtotime('-30 days')));
         $builder->where("is_deleted !=", 1);
 
-        // 🔍 Jika ruas_id bukan 0, tambahkan filter
-        if ($ruasId != 0) {
+        if ($ruasId !== 0) {
             $builder->where("ruas_id", $ruasId);
         }
 
         $builder->groupBy("DATE(upload_date)");
         $builder->orderBy("upload_date", "ASC");
+
         $query = $builder->get()->getResultArray();
 
-        // Siapkan semua tanggal dalam 31 hari terakhir
+        // Siapkan struktur default 31 hari
         $dates = [];
         for ($i = 30; $i >= 0; $i--) {
             $date = date('Y-m-d', strtotime("-{$i} days"));
-            $dates[$date] = 0;
+            $dates[$date] = [
+                'total'    => 0,
+                'filesize' => 0,
+            ];
         }
 
-        // Isi data hasil query
+        // Mapping hasil query ke array tanggal
         foreach ($query as $row) {
-            $dates[$row['upload_date']] = (int)$row['total'];
+            $dates[$row['upload_date']] = [
+                'total'    => (int) $row['total'],
+                'filesize' => (int) $row['filesize'],
+            ];
         }
-
-        // Format data
-        $labels = array_keys($dates);  // daftar tanggal YYYY-mm-dd
-        $values = array_values($dates); // jumlah upload per tanggal
 
         return [
-            'labels' => $labels,
-            'values' => $values,
+            'labels'     => array_keys($dates),
+            'values'     => array_column($dates, 'total'),
+            'filesizes'  => array_column($dates, 'filesize'),
         ];
     }
+
+    // public function getUploadStatsLast31Days($ruasId = 0)
+    // {
+    //     $db = \Config\Database::connect();
+
+    //     // Ambil total upload per tanggal (31 hari terakhir)
+    //     $builder = $db->table($this->table);
+    //     $builder->select("DATE(upload_date) as upload_date, COUNT(*) as total");
+    //     $builder->where("upload_date >=", date('Y-m-d', strtotime('-30 days')));
+    //     $builder->where("is_deleted !=", 1);
+
+    //     // 🔍 Jika ruas_id bukan 0, tambahkan filter
+    //     if ($ruasId != 0) {
+    //         $builder->where("ruas_id", $ruasId);
+    //     }
+
+    //     $builder->groupBy("DATE(upload_date)");
+    //     $builder->orderBy("upload_date", "ASC");
+    //     $query = $builder->get()->getResultArray();
+
+    //     // Siapkan semua tanggal dalam 31 hari terakhir
+    //     $dates = [];
+    //     for ($i = 30; $i >= 0; $i--) {
+    //         $date = date('Y-m-d', strtotime("-{$i} days"));
+    //         $dates[$date] = 0;
+    //     }
+
+    //     // Isi data hasil query
+    //     foreach ($query as $row) {
+    //         $dates[$row['upload_date']] = (int)$row['total'];
+    //     }
+
+    //     // Format data
+    //     $labels = array_keys($dates);  // daftar tanggal YYYY-mm-dd
+    //     $values = array_values($dates); // jumlah upload per tanggal
+
+    //     return [
+    //         'labels' => $labels,
+    //         'values' => $values,
+    //     ];
+    // }
 
     // 🚀 Optimized Top methods with JOINs (for dashboard)
 

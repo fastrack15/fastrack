@@ -37,7 +37,9 @@ License: You must have a valid license purchased only from templatemonster to le
                         <div class="auth-form-wrap pt-xl-0 pt-70">
                             <div class="auth-form w-xl-30 w-lg-55 w-sm-75 w-100">
                                 <a class="auth-brand text-center d-block mb-10" href="#">
-                                    <img class="brand-img" src="<?= base_url(); ?>/img/logo-ft.png" alt="brand" width="500" />
+                                    <img class="brand-img img-fluid"
+                                        src="<?= base_url(); ?>/img/logo-ft.png"
+                                        alt="brand">
                                 </a>
                                 <form method="post" action="<?= base_url('login') ?>">
                                     <h6 class="mb-4 fw-light text-center">Archive files are not only stored, but also accessed</h6>

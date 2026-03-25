@@ -75,6 +75,37 @@ class Home extends BaseController
         return $this->response->setJSON($category);
     }
 
+    public function getTags()
+    {
+        $tags = $this->documentModel->select('tags')->findAll();
+        $tagsArray = array_column($tags, 'tags');
+
+        $allTags = [];
+
+        foreach ($tagsArray as $tagString) {
+            $parts = preg_split('/[\s,]+/', trim($tagString));
+            $allTags = array_merge($allTags, $parts);
+        }
+
+        // Hapus value kosong
+        $allTags = array_filter($allTags);
+
+        // (Opsional) Samakan huruf kecil semua supaya tidak case sensitive
+        $allTags = array_map('strtolower', $allTags);
+
+        // Hitung jumlah kemunculan
+        $tagCounts = array_count_values($allTags);
+
+        // Urutkan dari yang terbanyak
+        arsort($tagCounts);
+
+        // Ambil 20 teratas
+        $top20Tags = array_slice($tagCounts, 0, 20, true);
+
+
+        return $this->response->setJSON($top20Tags);
+    }
+
     public function getFilter($id)
     {
         helper('filesize');
